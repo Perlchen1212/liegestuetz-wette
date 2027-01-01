@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0d18"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<title>Paul gegen Max</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#141726,#f3f4fb);--soft:light-dark(#5a5f75,#a9afc8);--line:light-dark(#dfe2ec,#2b3147);--paul:#1550d4;--max:#ff6a3a;--paulT:light-dark(#1550d4,#86a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0}[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:auto}
+.top{padding-block:20px;text-align:center}
+h1{font-size:20px}
+.today{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:8px;text-align:left}
+#n{font-size:clamp(84px,19vw,132px);line-height:.95}
+.today b{display:block;font-size:22px;font-weight:800;line-height:1.2}
+.today span{color:var(--soft)}
+.duel{display:grid;grid-template-columns:1fr 1fr}
+.side{padding-block:24px 28px;padding-inline:max(3vw,12px);text-align:center;display:flex;flex-direction:column;align-items:center}
+.side.paul{background:var(--paul);color:#fff;padding-left:max(3vw,12px,env(safe-area-inset-left,0px))}
+.side.max{background:var(--max);color:#1b0f0a;padding-right:max(3vw,12px,env(safe-area-inset-right,0px))}
+.side h2{font-size:clamp(30px,7vw,52px)}
+.side svg{width:100%;max-width:400px;display:block;margin:8px 0 12px}
+.max svg{transform:scaleX(-1)}
+.st{min-height:3em;font-weight:600;line-height:1.35;display:grid;place-items:center}
+button{font:800 17px/1.2 Figtree,system-ui,sans-serif;border:0;border-radius:14px;min-height:56px;padding:10px 20px;cursor:pointer;color:inherit;background:none}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.do{width:100%;max-width:280px}
+.paul .do{background:#fff;color:#0d318a}.max .do{background:#1b0f0a;color:#fff}
+.do:active{transform:translateY(2px)}
+.un{min-height:56px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#over{background:#ffd034;color:#1b1500;text-align:center}
+#over h2{font-size:clamp(30px,6vw,48px)}
+#over p{margin:8px auto 16px;max-width:55ch}
+#over button{background:#1b1500;color:#fff;margin:4px}
+#over .late{background:none;color:#1b1500;box-shadow:inset 0 0 0 2px}
+.sec{font-size:clamp(24px,4vw,34px)}
+.stairs{display:grid;grid-template-columns:repeat(14,1fr);gap:clamp(2px,.6vw,8px);align-items:end;margin-top:20px}
+.stairs div{text-align:center;font-weight:600;font-size:14px;color:var(--soft)}
+.stairs i{display:block;background:var(--line);border-radius:5px 5px 0 0;margin-bottom:6px}
+.stairs .now{color:var(--ink);font-weight:800}.stairs .now i{background:#ffd034}
+.stairs u{display:block;height:12px;border-radius:4px;margin-top:4px;border:2px solid var(--line)}
+.stairs u.p{background:var(--paul);border-color:var(--paul)}.stairs u.m{background:var(--max);border-color:var(--max)}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;color:var(--soft);font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;margin-top:36px;padding-top:28px;border-top:2px solid var(--line)}
+.nums .big{font-size:40px}
+.nums p{color:var(--soft)}
+.rules{margin-top:36px;max-width:62ch}
+.rules p{margin-top:8px}
+#clock{background:#0b0d18;color:#fff;text-align:center;padding:16px 16px 20px}
+#clock .big{font-size:clamp(44px,12vw,84px);font-variant-numeric:tabular-nums;display:flex;justify-content:center}
+#clock .big s{text-decoration:none;width:.74em;text-align:center}#clock .big s.c{width:.36em}
+#now{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;margin-top:6px}
+#clock.hot{background:#c4122f}#clock.ok{background:#0a6b45}
+.fl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.side .fl svg{width:58px;height:70px;margin:0;transform:none}
+.fl .big{font-size:clamp(44px,11vw,76px)}
+.fl.off svg{opacity:.35;filter:grayscale(1)}
+.fl small{font-size:15px;font-weight:800;text-align:left;line-height:1.15}
+.side{position:relative;overflow:hidden}
+.bit{position:absolute;left:50%;top:45%;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:fly 1.5s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes fly{70%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+#msg{text-align:center;padding:12px 16px;font-weight:600;background:light-dark(#fff3cc,#3b3211)}
+</style></head><body>
+<div class="band top"><h1>Paul gegen Max</h1>
+<div class="today"><div class="big" id="n">…</div><div><b id="word">wird geladen</b><span id="day"></span></div></div></div>
+<div id="clock" role="timer"><span id="cl">Zeit bis Mitternacht</span><div class="big" id="left">00:00:00</div><div id="now"></div></div>
+<div id="msg" role="status" hidden></div>
+<section id="over" class="band" hidden><h2 id="oh"></h2><p id="op"></p><div id="ob"></div></section>
+<main>
+<div class="duel" id="duel"></div>
+<section class="band"><div class="in">
+<h2 class="sec">Jeden Tag eine Stufe höher</h2>
+<div class="stairs" id="stairs"></div>
+<div class="key"><span>Obere Reihe: Paul</span><span>Untere Reihe: Max</span><span id="mor"></span></div>
+<div class="nums" id="nums"></div>
+<div class="rules"><h2 class="sec">Die Wette</h2>
+<p>Am ersten Tag ein Liegestütz, am zweiten zwei, am dritten drei und immer so weiter. Jeder Tag zählt bis Mitternacht.</p>
+<p>Wer als Erster einen Tag auslässt, bezahlt dem anderen ein Essen. Lasst ihr beide am selben Tag aus, teilt ihr euch die Rechnung.</p>
+<p>Danach geht es am nächsten Tag automatisch wieder bei einem Liegestütz los.</p></div>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),P=[['paul','Paul'],['max','Max']],NAME=Object.fromEntries(P),DAY=864e5;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const num=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/DAY};
+const str=n=>new Date(n*DAY).toISOString().slice(0,10);
+const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
+const lu=n=>n===1?'Liegestütz':'Liegestütze';
+const did=(r,p,n)=>!!(r[p]&&r[p][str(n)]);
+// Zählt immer ab START. Ein ausgelassener Tag beendet die Runde, am Tag danach beginnt von selbst die nächste.
+const START='2027-01-01';
+function calc(r,t){let s=num(START);const loss=[];for(let n=s;n<t;n++){const m=P.map(x=>x[0]).filter(p=>!did(r,p,n));if(!m.length)continue;
+ if(m.length<2||n>s)loss.push({n,d:n-s+1,who:m.length>1?'beide':m[0]});s=n+1}return{s,loss}}
+let data={},store=null,ready=false,busy=false;
+
+/* Figuren */
+const look={paul:{s:'#ffd034',h:'#4a2c17',k:'#f2bd94',b:'#0a2a78'},max:{s:'#fff',h:'#2a1710',k:'#e9ab80',b:'#5b1d0a'}};
+const fig=p=>{const c=look[p];return `<svg viewBox="0 0 240 142" role="img" aria-label="${NAME[p]} im Liegestütz" id="f-${p}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<ellipse cx="112" cy="128" rx="108" ry="8" fill="#000" opacity=".2"/>
+<path class="a2" stroke="${c.k}" stroke-width="13"/><path class="a2" stroke="#000" opacity=".22" stroke-width="13"/>
+<g class="b"><path d="M34 113L104 84" stroke="${c.k}" stroke-width="17"/><path d="M36 119L104 91" stroke="#000" opacity=".14" stroke-width="5"/>
+<path d="M80 94L108 83" stroke="${c.b}" stroke-width="25"/><path d="M114 80L164 62" stroke="${c.s}" stroke-width="29"/><path d="M116 91L162 74" stroke="#000" opacity=".12" stroke-width="7"/>
+<path d="M30 104L24 122" stroke="#fff" stroke-width="13"/><path d="M28 124L38 123" stroke="#141726" stroke-width="5"/>
+<path d="M174 57L186 51" stroke="${c.k}" stroke-width="14"/><circle cx="197" cy="43" r="17" fill="${c.k}"/>
+<path d="M181 46C176 24 198 18 213 32C203 32 192 34 189 48Z" fill="${c.h}"/><circle cx="206" cy="44" r="2.3" fill="#141726"/><path d="M203 53q5 1 7-3" stroke="#141726" stroke-width="2.4"/></g>
+<path class="a1" stroke="${c.k}" stroke-width="14"/></svg>`};
+function pose(p,t){const s=$('f-'+p),g=t*14.5,r=g*Math.PI/180,fx=28,fy=120,dx=166-fx,dy=64-fy;
+ const X=fx+dx*Math.cos(r)-dy*Math.sin(r),Y=fy+dx*Math.sin(r)+dy*Math.cos(r);
+ s.querySelector('.b').setAttribute('transform',`rotate(${g} ${fx} ${fy})`);
+ const armTo=(ox,hx)=>{const x=X+ox,y=Y,ex=hx-x,ey=122-y,d=Math.min(60,Math.hypot(ex,ey)),h=Math.sqrt(Math.max(0,900-d*d/4));
+  return `M${x} ${y}L${x+ex/2-ey/d*h} ${y+ey/2+ex/d*h}L${hx} 122l7 0`};
+ s.querySelector('.a1').setAttribute('d',armTo(0,172));s.querySelectorAll('.a2').forEach(e=>e.setAttribute('d',armTo(8,186)))}
+const runs={};
+function pump(p,reps){if(calm)return;cancelAnimationFrame(runs[p]);const t0=performance.now(),T=620,end=Math.min(reps,10)*T;
+ const f=now=>{const e=Math.max(0,now-t0);pose(p,e>=end?0:(1-Math.cos(e/T*2*Math.PI))/2);if(e<end)runs[p]=requestAnimationFrame(f)};runs[p]=requestAnimationFrame(f)}
+
+$('duel').innerHTML=P.map(([p,N])=>`<section class="side ${p}"><h2>${N}</h2><div class="fl" id="fl-${p}"><svg viewBox="0 0 58 70" aria-hidden="true"><path d="M30 1C34 15 53 24 53 44C53 60 42 69 29 69C15 69 5 59 5 45C5 35 11 29 14 20C18 24 20 27 21 31C28 24 31 13 30 1Z" fill="${p==='paul'?'#ff8a1f':'#c4122f'}"/><path d="M30 33C33 41 42 45 42 54C42 62 36 67 29 67C21 67 16 62 16 54C16 48 20 45 22 41C24 43 25 45 26 47C29 43 31 39 30 33Z" fill="#ffd034"/></svg><span class="big" id="k-${p}">0</span><small>Tage<br>Streak</small></div>${fig(p)}<p class="st" id="s-${p}"></p><button class="do" id="do-${p}" disabled>Erledigt</button><button class="un" id="un-${p}" hidden>Zurücknehmen</button></section>`).join('');
+P.forEach(([p])=>{pose(p,0);$('do-'+p).onclick=()=>mark(p,today(),true);$('un-'+p).onclick=()=>mark(p,today(),false)});
+
+function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
+function clock(){const d=new Date(),q=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/1000)),z=x=>String(x).padStart(2,'0');
+ $('left').innerHTML=[...`${z(Math.floor(q/3600))}:${z(Math.floor(q/60)%60)}:${z(q%60)}`].map(c=>`<s${c===':'?' class="c"':''}>${c}</s>`).join('');
+ $('now').textContent=`Jetzt ist es ${d.toLocaleTimeString('de-DE')} Uhr`;
+ const t=today(),o=P.filter(([p])=>!did(data,p,t)).map(x=>x[1]);
+ $('clock').className=!o.length?'ok':q<10800?'hot':'';
+ $('cl').textContent=!o.length?'Beide fertig! Nächste Stufe in':`${o.join(' und ')} ${o.length>1?'müssen':'muss'} noch ran`}
+function party(p){if(calm)return;const e=document.querySelector('.side.'+p);for(let i=0;i<36;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`background:${['#ffd034','#fff','#27d07f','#141726'][i%4]};--x:${Math.random()*360-180}px;--y:${Math.random()*420-260}px;--r:${Math.random()*900}deg`;b.onanimationend=()=>b.remove();e.append(b)}}
+function draw(){
+ if(!ready)return;
+ const t=today(),r=data,{s,loss}=calc(r,t),d=t-s+1,last=loss[loss.length-1],lost=last&&last.n===t-1?last:null;
+ $('n').textContent=d;$('word').textContent=lu(d);$('day').textContent=`Tag ${d}`;clock();
+ P.forEach(([p])=>{const ok=did(r,p,t);let n=ok?1:0;for(let x=t-1;x>=num(START)&&did(r,p,x);x--)n++;
+  $('k-'+p).textContent=n;$('fl-'+p).classList.toggle('off',!ok);$('fl-'+p).querySelector('small').innerHTML=(n===1?'Tag':'Tage')+'<br>Streak';
+  $('s-'+p).textContent=ok?'Heute geschafft!':n?'Noch nicht gemacht! Rette deine Streak.':'Heute noch nicht gemacht!';
+  const b=$('do-'+p);b.hidden=ok;b.disabled=busy;b.textContent=`${d} geschafft`;$('un-'+p).hidden=!ok;$('un-'+p).disabled=busy});
+ $('over').hidden=!lost;
+ if(lost){$('oh').textContent=lost.who==='beide'?'Beide ausgesetzt!':`${NAME[lost.who]} zahlt das Essen!`;
+  $('op').textContent=`Gestern ${lost.d===1?'wäre':'wären'} ${lost.d} ${lu(lost.d)} dran gewesen.${lost.who==='beide'?' Ihr teilt euch die Rechnung.':''} Heute geht es wieder bei 1 los.`;
+  btns(P.filter(([p])=>!did(r,p,lost.n)).map(([p,N])=>[`${N} hat es doch gemacht`,()=>mark(p,lost.n,true),'late']))}
+ const a=Math.max(1,d-6),top=a+13;
+ $('stairs').innerHTML=Array.from({length:14},(_,i)=>{const k=a+i,x=s+k-1;return `<div class="${k===d?'now':''}"><i style="height:${10+110*k/top}px"></i>${k}<u class="${did(r,'paul',x)?'p':''}"></u><u class="${did(r,'max',x)?'m':''}"></u></div>`}).join('');
+ $('mor').textContent=`Morgen: ${d+1}`;
+ const sum=p=>{let c=0;for(let x=s;x<=t;x++)if(did(r,p,x))c+=x-s+1;return c};
+ const meals=p=>loss.filter(q=>q.who===p).length;
+ $('nums').innerHTML=[[sum('paul'),`${lu(sum('paul'))} von Paul in dieser Runde`],[sum('max'),`${lu(sum('max'))} von Max in dieser Runde`],[meals('paul'),'Essen musste Paul zahlen'],[meals('max'),'Essen musste Max zahlen']].map(([n,l])=>`<div><div class="big">${n}</div><p>${l}</p></div>`).join('');
+}
+function btns(l){$('ob').replaceChildren(...l.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.disabled=busy;b.onclick=f;return b}))}
+async function save(f){if(busy||!store)return false;busy=true;draw();let ok=false;try{await f();ok=true;say(store.note)}catch(e){say('Das wurde nicht gespeichert. Prüfe die Verbindung und tippe noch mal.')}busy=false;draw();return ok}
+async function mark(p,n,v){const k=n-calc(data,n).s+1;if(await save(()=>store.update({[p]:{[str(n)]:v}}))&&v&&n===today()){pump(p,k);party(p)}}
+let shown=today();setInterval(()=>{if(today()!==shown){shown=today();draw()}else if(ready)clock()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+
+const API='https://iwojpqgdpncebzgwwsut.supabase.co/functions/v1/wette/';
+let game='';
+const fromLink=location.hash.slice(1);
+try{if(/^[A-Za-z0-9]{12}$/.test(fromLink))localStorage.setItem('wette',fromLink);game=localStorage.getItem('wette')||''}catch(e){}
+if(!game)game=fromLink;
+async function call(opt){const r=await fetch(API+game,opt);if(!r.ok)throw new Error(r.status);return r.json()}
+store={note:'',async update(v){const who=Object.keys(v)[0],day=Object.keys(v[who])[0];data=await call({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who,day,value:v[who][day]})})}};
+let pulling=false;
+async function pull(){if(!game)return say('Öffne die App einmal über den Link, den Paul dir geschickt hat.');if(busy||pulling||document.hidden)return;pulling=true;
+ try{const d=await call();if(!busy){data=d;ready=true;say('');draw()}}catch(e){say(e.message==='404'?'Dieser Link stimmt nicht. Lass ihn dir noch mal schicken.':'Keine Verbindung. Ich versuche es gleich noch mal.')}pulling=false}
+pull();setInterval(pull,15000);document.addEventListener('visibilitychange',pull);
+}
+</script>
+</body></html>

@@ -1,0 +1,1 @@
+{"name": "Paul gegen Max", "short_name": "Liegestütze", "lang": "de", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1550d4", "theme_color": "#0b0d18", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}

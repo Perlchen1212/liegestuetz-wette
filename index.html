@@ -98,7 +98,7 @@ const did=(r,p,n)=>!!(r[p]&&r[p][str(n)]);
 const START='2027-01-01';
 function calc(r,t){let s=num(START);const loss=[];for(let n=s;n<t;n++){const m=P.map(x=>x[0]).filter(p=>!did(r,p,n));if(!m.length)continue;
  if(m.length<2||n>s)loss.push({n,d:n-s+1,who:m.length>1?'beide':m[0]});s=n+1}return{s,loss}}
-let data={},store=null,ready=false,busy=false;
+let data={},me='',store=null,ready=false,busy=false;
 
 /* Figuren */
 const look={paul:{s:'#ffd034',h:'#4a2c17',k:'#f2bd94',b:'#0a2a78'},max:{s:'#fff',h:'#2a1710',k:'#e9ab80',b:'#5b1d0a'}};
@@ -121,7 +121,7 @@ const runs={};
 function pump(p,reps){if(calm)return;cancelAnimationFrame(runs[p]);const t0=performance.now(),T=620,end=Math.min(reps,10)*T;
  const f=now=>{const e=Math.max(0,now-t0);pose(p,e>=end?0:(1-Math.cos(e/T*2*Math.PI))/2);if(e<end)runs[p]=requestAnimationFrame(f)};runs[p]=requestAnimationFrame(f)}
 
-$('duel').innerHTML=P.map(([p,N])=>`<section class="side ${p}"><h2>${N}</h2><div class="fl" id="fl-${p}"><svg viewBox="0 0 58 70" aria-hidden="true"><path d="M30 1C34 15 53 24 53 44C53 60 42 69 29 69C15 69 5 59 5 45C5 35 11 29 14 20C18 24 20 27 21 31C28 24 31 13 30 1Z" fill="${p==='paul'?'#ff8a1f':'#c4122f'}"/><path d="M30 33C33 41 42 45 42 54C42 62 36 67 29 67C21 67 16 62 16 54C16 48 20 45 22 41C24 43 25 45 26 47C29 43 31 39 30 33Z" fill="#ffd034"/></svg><span class="big" id="k-${p}">0</span><small>Tage<br>Streak</small></div>${fig(p)}<p class="st" id="s-${p}"></p><button class="do" id="do-${p}" disabled>Erledigt</button><button class="un" id="un-${p}" hidden>Zurücknehmen</button></section>`).join('');
+$('duel').innerHTML=P.map(([p,N])=>`<section class="side ${p}"><h2>${N}</h2><div class="fl" id="fl-${p}"><svg viewBox="0 0 58 70" aria-hidden="true"><path d="M30 1C34 15 53 24 53 44C53 60 42 69 29 69C15 69 5 59 5 45C5 35 11 29 14 20C18 24 20 27 21 31C28 24 31 13 30 1Z" fill="${p==='paul'?'#ff8a1f':'#c4122f'}"/><path d="M30 33C33 41 42 45 42 54C42 62 36 67 29 67C21 67 16 62 16 54C16 48 20 45 22 41C24 43 25 45 26 47C29 43 31 39 30 33Z" fill="#ffd034"/></svg><span class="big" id="k-${p}">0</span><small>Tage<br>Streak</small></div>${fig(p)}<p class="st" id="s-${p}"></p><button class="do" id="do-${p}" hidden>Erledigt</button><button class="un" id="un-${p}" hidden>Zurücknehmen</button></section>`).join('');
 P.forEach(([p])=>{pose(p,0);$('do-'+p).onclick=()=>mark(p,today(),true);$('un-'+p).onclick=()=>mark(p,today(),false)});
 
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
@@ -138,12 +138,12 @@ function draw(){
  $('n').textContent=d;$('word').textContent=lu(d);$('day').textContent=`Tag ${d}`;clock();
  P.forEach(([p])=>{const ok=did(r,p,t);let n=ok?1:0;for(let x=t-1;x>=num(START)&&did(r,p,x);x--)n++;
   $('k-'+p).textContent=n;$('fl-'+p).classList.toggle('off',!ok);$('fl-'+p).querySelector('small').innerHTML=(n===1?'Tag':'Tage')+'<br>Streak';
-  $('s-'+p).textContent=ok?'Heute geschafft!':n?'Noch nicht gemacht! Rette deine Streak.':'Heute noch nicht gemacht!';
-  const b=$('do-'+p);b.hidden=ok;b.disabled=busy;b.textContent=`${d} geschafft`;$('un-'+p).hidden=!ok;$('un-'+p).disabled=busy});
+  $('s-'+p).textContent=ok?'Heute geschafft!':n?p===me?'Noch nicht gemacht! Rette deine Streak.':'Noch nicht gemacht!':'Heute noch nicht gemacht!';
+  const b=$('do-'+p);b.hidden=ok||p!==me;b.disabled=busy;b.textContent=`${d} geschafft`;$('un-'+p).hidden=!ok||p!==me;$('un-'+p).disabled=busy});
  $('over').hidden=!lost;
  if(lost){$('oh').textContent=lost.who==='beide'?'Beide ausgesetzt!':`${NAME[lost.who]} zahlt das Essen!`;
   $('op').textContent=`Gestern ${lost.d===1?'wäre':'wären'} ${lost.d} ${lu(lost.d)} dran gewesen.${lost.who==='beide'?' Ihr teilt euch die Rechnung.':''} Heute geht es wieder bei 1 los.`;
-  btns(P.filter(([p])=>!did(r,p,lost.n)).map(([p,N])=>[`${N} hat es doch gemacht`,()=>mark(p,lost.n,true),'late']))}
+  btns(P.filter(([p])=>p===me&&!did(r,p,lost.n)).map(([p,N])=>[`${N} hat es doch gemacht`,()=>mark(p,lost.n,true),'late']))}
  const a=Math.max(1,d-6),top=a+13;
  $('stairs').innerHTML=Array.from({length:14},(_,i)=>{const k=a+i,x=s+k-1;return `<div class="${k===d?'now':''}"><i style="height:${10+110*k/top}px"></i>${k}<u class="${did(r,'paul',x)?'p':''}"></u><u class="${did(r,'max',x)?'m':''}"></u></div>`}).join('');
  $('mor').textContent=`Morgen: ${d+1}`;
@@ -162,10 +162,10 @@ let game='';
 const fromLink=location.hash.slice(1);
 try{if(/^[A-Za-z0-9]{12}$/.test(fromLink))localStorage.setItem('wette',fromLink);game=localStorage.getItem('wette')||''}catch(e){}
 if(!game)game=fromLink;
-async function call(opt){const r=await fetch(API+game,opt);if(!r.ok)throw new Error(r.status);return r.json()}
+async function call(opt){const r=await fetch(API+game,opt);if(!r.ok)throw new Error(r.status);const j=await r.json();me=j.me||'';return j}
 store={note:'',async update(v){const who=Object.keys(v)[0],day=Object.keys(v[who])[0];data=await call({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who,day,value:v[who][day]})})}};
 let pulling=false;
-async function pull(){if(!game)return say('Öffne die App einmal über den Link, den Paul dir geschickt hat.');if(busy||pulling||document.hidden)return;pulling=true;
+async function pull(){if(!game)return say('Öffne die App einmal über den Link, der nur für dich ist.');if(busy||pulling||document.hidden)return;pulling=true;
  try{const d=await call();if(!busy){data=d;ready=true;say('');draw()}}catch(e){say(e.message==='404'?'Dieser Link stimmt nicht. Lass ihn dir noch mal schicken.':'Keine Verbindung. Ich versuche es gleich noch mal.')}pulling=false}
 pull();setInterval(pull,15000);document.addEventListener('visibilitychange',pull);
 }

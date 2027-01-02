@@ -66,6 +66,23 @@ button:disabled{opacity:.55;cursor:default}
 .bit{position:absolute;left:50%;top:45%;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:fly 1.5s cubic-bezier(.15,.7,.4,1) forwards}
 @keyframes fly{70%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 #msg{text-align:center;padding:12px 16px;font-weight:600;background:light-dark(#fff3cc,#3b3211)}
+#cam{position:fixed;inset:0;z-index:9;background:#0b0d18;color:#fff;display:flex;flex-direction:column}
+#cam .bild{flex:1;position:relative;min-height:0}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cam .sp{transform:scaleX(-1)}
+#cz{position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 8px);font-size:clamp(64px,20vmin,130px);text-shadow:0 2px 14px #000}
+#cz small{font-size:.38em;opacity:.85}
+#ct{padding:14px 16px;text-align:center;font-weight:800;font-size:clamp(20px,5.5vmin,30px);line-height:1.2;min-height:3.4em;display:grid;place-items:center;background:#1550d4}
+#ct.gut{background:#0a6b45}#ct.ach{background:#b3261e}
+#cam .kn{display:flex;gap:10px;justify-content:center;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#cam button{background:#262b42;color:#fff;min-height:48px;font-size:16px}
+#cam .los{background:#ffd034;color:#1b1500}
+#info{position:absolute;inset:0;overflow:auto;background:#0b0d18;padding:24px 20px;display:grid;align-content:center;justify-items:center;gap:12px;text-align:left}
+#info h2{font-size:28px;text-align:center}#info ol{margin:0;padding-left:1.3em;max-width:46ch}#info li{margin:6px 0}#info p{max-width:46ch;color:#c3c8de;font-size:15px}
+@media(orientation:landscape) and (max-height:520px){#ct{min-height:0;padding:8px 16px}#cam .kn{padding-block:6px}#info{align-content:start}}
+#clos{position:sticky;bottom:0;box-shadow:0 0 0 8px #0b0d18}
+.do.zg{background:none;color:inherit;box-shadow:inset 0 0 0 2px;font-size:15px;min-height:48px}
+.nw{font-size:14px;font-weight:600;opacity:.9;min-height:1.4em}
 </style></head><body>
 <div class="band top"><h1>Paul gegen Max</h1>
 <div class="today"><div class="big" id="n">…</div><div><b id="word">wird geladen</b><span id="day"></span></div></div></div>
@@ -82,9 +99,15 @@ button:disabled{opacity:.55;cursor:default}
 <div class="rules"><h2 class="sec">Die Wette</h2>
 <p>Am ersten Tag ein Liegestütz, am zweiten zwei, am dritten drei und immer so weiter. Jeder Tag zählt bis Mitternacht.</p>
 <p>Wer als Erster einen Tag auslässt, bezahlt dem anderen ein Essen. Lasst ihr beide am selben Tag aus, teilt ihr euch die Rechnung.</p>
+<p>Gezählt wird mit der Kamera. Streikt sie mal, kann der Gegner bestätigen, dass er es gesehen hat.</p>
 <p>Danach geht es am nächsten Tag automatisch wieder bei einem Liegestütz los.</p></div>
 </div></section>
 </main>
+<div id="cam" hidden role="dialog" aria-modal="true" aria-label="Liegestütze mit Kamera">
+<div class="bild"><video id="cv" playsinline muted></video><canvas id="cc"></canvas><div class="big" id="cz" aria-live="polite"></div>
+<div id="info"><h2>Kamera an, los geht’s</h2><ol><li>Stell das Handy quer auf den Boden und lehn es an, etwa zwei Meter weg.</li><li>Geh seitlich davor in die Liegestütz-Position. Dein ganzer Körper muss im Bild sein.</li><li>Geh richtig runter und drück dich ganz hoch. Die KI zählt laut mit.</li><li>Sind alle geschafft, hakt dich die App von selbst ab.</li></ol><p>Das Video bleibt auf deinem Handy. Es wird nicht gespeichert und niemandem geschickt.</p><button class="los" id="clos">Kamera starten</button></div></div>
+<div id="ct" role="status">Stell dein Handy hin</div>
+<div class="kn"><button id="cw">Kamera wechseln</button><button id="cx">Abbrechen</button></div></div>
 <script>
 {
 const $=i=>document.getElementById(i),P=[['paul','Paul'],['max','Max']],NAME=Object.fromEntries(P),DAY=864e5;
@@ -121,8 +144,8 @@ const runs={};
 function pump(p,reps){if(calm)return;cancelAnimationFrame(runs[p]);const t0=performance.now(),T=620,end=Math.min(reps,10)*T;
  const f=now=>{const e=Math.max(0,now-t0);pose(p,e>=end?0:(1-Math.cos(e/T*2*Math.PI))/2);if(e<end)runs[p]=requestAnimationFrame(f)};runs[p]=requestAnimationFrame(f)}
 
-$('duel').innerHTML=P.map(([p,N])=>`<section class="side ${p}"><h2>${N}</h2><div class="fl" id="fl-${p}"><svg viewBox="0 0 58 70" aria-hidden="true"><path d="M30 1C34 15 53 24 53 44C53 60 42 69 29 69C15 69 5 59 5 45C5 35 11 29 14 20C18 24 20 27 21 31C28 24 31 13 30 1Z" fill="${p==='paul'?'#ff8a1f':'#c4122f'}"/><path d="M30 33C33 41 42 45 42 54C42 62 36 67 29 67C21 67 16 62 16 54C16 48 20 45 22 41C24 43 25 45 26 47C29 43 31 39 30 33Z" fill="#ffd034"/></svg><span class="big" id="k-${p}">0</span><small>Tage<br>Streak</small></div>${fig(p)}<p class="st" id="s-${p}"></p><button class="do" id="do-${p}" hidden>Erledigt</button><button class="un" id="un-${p}" hidden>Zurücknehmen</button></section>`).join('');
-P.forEach(([p])=>{pose(p,0);$('do-'+p).onclick=()=>mark(p,today(),true);$('un-'+p).onclick=()=>mark(p,today(),false)});
+$('duel').innerHTML=P.map(([p,N])=>`<section class="side ${p}"><h2>${N}</h2><div class="fl" id="fl-${p}"><svg viewBox="0 0 58 70" aria-hidden="true"><path d="M30 1C34 15 53 24 53 44C53 60 42 69 29 69C15 69 5 59 5 45C5 35 11 29 14 20C18 24 20 27 21 31C28 24 31 13 30 1Z" fill="${p==='paul'?'#ff8a1f':'#c4122f'}"/><path d="M30 33C33 41 42 45 42 54C42 62 36 67 29 67C21 67 16 62 16 54C16 48 20 45 22 41C24 43 25 45 26 47C29 43 31 39 30 33Z" fill="#ffd034"/></svg><span class="big" id="k-${p}">0</span><small>Tage<br>Streak</small></div>${fig(p)}<p class="st" id="s-${p}"></p><p class="nw" id="w-${p}"></p><button class="do" id="do-${p}" hidden>Erledigt</button><button class="un" id="un-${p}" hidden>Zurücknehmen</button></section>`).join('');
+P.forEach(([p])=>{pose(p,0);$('do-'+p).onclick=()=>p===me?kamera():zeuge(p,today());$('un-'+p).onclick=()=>mark(p,today(),false)});
 
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 function clock(){const d=new Date(),q=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/1000)),z=x=>String(x).padStart(2,'0');
@@ -139,11 +162,12 @@ function draw(){
  P.forEach(([p])=>{const ok=did(r,p,t);let n=ok?1:0;for(let x=t-1;x>=num(START)&&did(r,p,x);x--)n++;
   $('k-'+p).textContent=n;$('fl-'+p).classList.toggle('off',!ok);$('fl-'+p).querySelector('small').innerHTML=(n===1?'Tag':'Tage')+'<br>Streak';
   $('s-'+p).textContent=ok?'Heute geschafft!':n?p===me?'Noch nicht gemacht! Rette deine Streak.':'Noch nicht gemacht!':'Heute noch nicht gemacht!';
-  const b=$('do-'+p);b.hidden=ok||p!==me;b.disabled=busy;b.textContent=`${d} geschafft`;$('un-'+p).hidden=!ok||p!==me;$('un-'+p).disabled=busy});
+  const b=$('do-'+p);b.hidden=ok;b.disabled=busy;b.classList.toggle('zg',p!==me);b.textContent=p===me?`${d} mit Kamera machen`:frage===p+t?'Wirklich bestätigen?':`${NAME[p]} hat’s mir gezeigt`;
+  const nw=ok&&r.proof?.[p+str(t)];$('w-'+p).textContent=!ok?'':nw==='video'?'Mit Kamera geprüft ✓':nw==='freund'?`Von ${NAME[p==='paul'?'max':'paul']} bestätigt`:'Ohne Kamera abgehakt';$('un-'+p).hidden=!ok||p!==me;$('un-'+p).disabled=busy});
  $('over').hidden=!lost;
  if(lost){$('oh').textContent=lost.who==='beide'?'Beide ausgesetzt!':`${NAME[lost.who]} zahlt das Essen!`;
   $('op').textContent=`Gestern ${lost.d===1?'wäre':'wären'} ${lost.d} ${lu(lost.d)} dran gewesen.${lost.who==='beide'?' Ihr teilt euch die Rechnung.':''} Heute geht es wieder bei 1 los.`;
-  btns(P.filter(([p])=>p===me&&!did(r,p,lost.n)).map(([p,N])=>[`${N} hat es doch gemacht`,()=>mark(p,lost.n,true),'late']))}
+  btns(P.filter(([p])=>p!==me&&!did(r,p,lost.n)).map(([p,N])=>[frage===p+lost.n?'Wirklich bestätigen?':`Doch, ${N} hat es gemacht`,()=>zeuge(p,lost.n),'late']))}
  const a=Math.max(1,d-6),top=a+13;
  $('stairs').innerHTML=Array.from({length:14},(_,i)=>{const k=a+i,x=s+k-1;return `<div class="${k===d?'now':''}"><i style="height:${10+110*k/top}px"></i>${k}<u class="${did(r,'paul',x)?'p':''}"></u><u class="${did(r,'max',x)?'m':''}"></u></div>`}).join('');
  $('mor').textContent=`Morgen: ${d+1}`;
@@ -153,6 +177,10 @@ function draw(){
 }
 function btns(l){$('ob').replaceChildren(...l.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.disabled=busy;b.onclick=f;return b}))}
 async function save(f){if(busy||!store)return false;busy=true;draw();let ok=false;try{await f();ok=true;say(store.note)}catch(e){say('Das wurde nicht gespeichert. Prüfe die Verbindung und tippe noch mal.')}busy=false;draw();return ok}
+let frage='';
+// Der Gegner darf bestätigen, falls die Kamera mal streikt. Zweimal tippen.
+async function zeuge(p,n){if(frage!==p+n){frage=p+n;draw();setTimeout(()=>{frage='';draw()},5000);return}frage='';
+ await save(async()=>{data=await call(post({who:p,day:str(n),value:true,vouch:true}))})}
 async function mark(p,n,v){const k=n-calc(data,n).s+1;if(await save(()=>store.update({[p]:{[str(n)]:v}}))&&v&&n===today()){pump(p,k);party(p)}}
 let shown=today();setInterval(()=>{if(today()!==shown){shown=today();draw()}else if(ready)clock()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
@@ -162,11 +190,80 @@ let game='';
 const fromLink=location.hash.slice(1);
 try{if(/^[A-Za-z0-9]{12}$/.test(fromLink))localStorage.setItem('wette',fromLink);game=localStorage.getItem('wette')||''}catch(e){}
 if(!game)game=fromLink;
-async function call(opt){const r=await fetch(API+game,opt);if(!r.ok)throw new Error(r.status);const j=await r.json();me=j.me||'';return j}
-store={note:'',async update(v){const who=Object.keys(v)[0],day=Object.keys(v[who])[0];data=await call({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who,day,value:v[who][day]})})}};
+async function call(opt){const r=await fetch(API+game,opt);if(!r.ok)throw new Error(r.status);const j=await r.json();if('me'in j)me=j.me;return j}
+const post=b=>({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+store={note:'',async update(v){const who=Object.keys(v)[0],day=Object.keys(v[who])[0];data=await call(post({who,day,value:v[who][day]}))}};
 let pulling=false;
 async function pull(){if(!game)return say('Öffne die App einmal über den Link, der nur für dich ist.');if(busy||pulling||document.hidden)return;pulling=true;
  try{const d=await call();if(!busy){data=d;ready=true;say('');draw()}}catch(e){say(e.message==='404'?'Dieser Link stimmt nicht. Lass ihn dir noch mal schicken.':'Keine Verbindung. Ich versuche es gleich noch mal.')}pulling=false}
+/* Liegestütz-Zähler: bekommt pro Bild 33 Körperpunkte der KI und zählt nur ganze, saubere Liegestütze von der Seite. */
+const winkel=(a,b,c)=>{const u=[a.x-b.x,a.y-b.y],v=[c.x-b.x,c.y-b.y],k=(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)+1e-9);return Math.acos(Math.max(-1,Math.min(1,k)))*57.3};
+const weit=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function zaehler(){
+ let phase='start',gut=0,ab=0,tief=null,hand=null,hs=null;
+ const z={n:0,tipp:'Geh in die Liegestütz-Position',ok:false,letzte:0};
+ const schlecht=t=>{gut=0;hs=null;z.ok=false;z.tipp=t;if(phase!=='start'&&++ab>12){phase='start';ab=0}return false};
+ z.bild=(lm,B,H,t)=>{
+  if(!lm)return schlecht('Ich sehe dich nicht');
+  const p=i=>({x:lm[i].x*B,y:lm[i].y*H,v:lm[i].visibility??1}),seite=[0,1].map(s=>[11,13,15,23,25].map(i=>p(i+s)));
+  const[S,E,W,F,K]=seite.sort((a,b)=>Math.min(...b.map(q=>q.v))-Math.min(...a.map(q=>q.v)))[0],T=weit(S,F);
+  if(Math.min(S.v,E.v,W.v,F.v,K.v)<.45)return schlecht('Dein ganzer Körper muss ins Bild, von der Seite');
+  if([S,W,F,K].some(q=>q.x<-.02*B||q.x>1.02*B||q.y<-.02*H||q.y>1.03*H))return schlecht('Geh etwas weiter weg von der Kamera');
+  if(Math.atan2(Math.abs(S.y-F.y),Math.abs(S.x-F.x))*57.3>48||weit(S,F)<.08*Math.max(B,H))return schlecht('Geh in die Liegestütz-Position');
+  if(winkel(S,F,K)<142)return schlecht('Halte den Körper gerade');
+  if(W.y<S.y||Math.abs(W.x-S.x)>.75*T)return schlecht('Stütz dich auf die Hände');
+  const roh=(W.y-S.y)/T;hs=hs===null?roh:hs*.4+roh*.6;const h=hs,e=winkel(S,E,W);ab=0;z.ok=true;z.h=h;
+  const oben=h>.8&&e>118,unten=h<.64&&e<112;
+  if(phase==='start'){z.tipp='Gut so, kurz oben bleiben';if(oben&&++gut>=3){phase='oben';hand=W;z.tipp='Los! Runter'}else if(!oben){gut=0;z.tipp='Drück dich ganz hoch'}return false}
+  if(weit(W,hand)>.55*T)return schlecht('Lass die Hände am Boden');
+  if(phase==='oben'){if(oben)hand=W;if(unten){phase='unten';tief=t;z.tipp='Und hoch'}else if(!oben)z.tipp='Tiefer';return false}
+  if(oben){phase='oben';hand=W;if(t-z.letzte<450)return false;z.letzte=t;z.n++;z.tipp='Weiter so';return true}
+  z.tipp='Ganz hochdrücken';return false};
+ return z}
+
+const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODELL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+let ki=null,strom=null,lauf=0,vorn=true,wach=null,ton=null,sitz=null;
+const tipp=(t,c='')=>{const e=$('ct');if(e.textContent!==t)e.textContent=t;e.className=c};
+const piep=(f=880)=>{try{const o=ton.createOscillator(),g=ton.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ton.currentTime);g.gain.exponentialRampToValueAtTime(.001,ton.currentTime+.18);o.connect(g).connect(ton.destination);o.start();o.stop(ton.currentTime+.2)}catch(e){}};
+const sag=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.15;speechSynthesis.speak(u)}catch(e){}};
+async function ladeKI(){if(ki)return ki;const m=await import(V+'/vision_bundle.mjs'),f=await m.FilesetResolver.forVisionTasks(V+'/wasm');
+ const bau=d=>m.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:MODELL,delegate:d},runningMode:'VIDEO',numPoses:1});
+ try{ki=await bau('GPU')}catch(e){ki=await bau('CPU')}return ki}
+function kamera(){$('cam').hidden=false;$('info').hidden=false;$('cz').textContent='';tipp('Stell dein Handy hin');document.body.style.overflow='hidden'}
+function aus(){lauf++;strom?.getTracks().forEach(t=>t.stop());strom=null;$('cv').srcObject=null;try{wach?.release()}catch(e){}wach=null;try{speechSynthesis.cancel()}catch(e){}}
+function zu(){aus();$('cam').hidden=true;document.body.style.overflow='';draw()}
+async function oeffne(){strom?.getTracks().forEach(t=>t.stop());
+ strom=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:vorn?'user':'environment',width:{ideal:640},height:{ideal:480}}});
+ const v=$('cv');v.srcObject=strom;await v.play();[v,$('cc')].forEach(e=>e.classList.toggle('sp',vorn))}
+async function los(){const ich=++lauf,da=()=>ich===lauf;
+ if(!navigator.mediaDevices?.getUserMedia)return tipp('Dieser Browser kann keine Kamera. Öffne deinen Link in Chrome.','ach');
+ $('info').hidden=true;try{ton=ton||new(window.AudioContext||webkitAudioContext)();ton.resume()}catch(e){}
+ try{tipp('Erlaube die Kamera');await oeffne()}catch(e){if(da()){$('info').hidden=false;tipp(e.name==='NotAllowedError'?'Die Kamera ist blockiert. Erlaube sie in den Website-Einstellungen.':'Die Kamera lässt sich nicht öffnen.','ach')}return}
+ if(!da())return aus();
+ try{tipp('Die KI lädt. Beim ersten Mal dauert das etwas.');await ladeKI();if(!da())return;tipp('Gleich geht’s los');sitz=await call(post({start:true}))}catch(e){if(da()){aus();$('info').hidden=false;tipp('Das Laden hat nicht geklappt. Prüfe dein Internet und versuch es noch mal.','ach')}return}
+ if(!da())return;
+ try{wach=await navigator.wakeLock?.request('screen')}catch(e){}
+ const v=$('cv'),c=$('cc'),x=c.getContext('2d'),N=sitz.need,z=zaehler();let alt=-1,fehlt=0;
+ const zahl=()=>{$('cz').innerHTML=`${Math.min(z.n,N)}<small>/${N}</small>`};
+ const malen=lm=>{c.width=v.videoWidth;c.height=v.videoHeight;if(!lm)return;const B=c.width,H=c.height;x.lineWidth=Math.max(3,B/130);x.strokeStyle=z.ok?'#27d07f':'#ff6a3a';x.lineCap='round';
+  for(const[a,b]of[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]]){if(Math.min(lm[a].visibility,lm[b].visibility)<.4)continue;x.beginPath();x.moveTo(lm[a].x*B,lm[a].y*H);x.lineTo(lm[b].x*B,lm[b].y*H);x.stroke()}};
+ zahl();sag('Geh in Position');
+ const bild=async()=>{if(!da())return;
+  if(v.readyState>=2&&v.currentTime!==alt){alt=v.currentTime;const t=performance.now();let lm=null;
+   try{lm=ki.detectForVideo(v,t).landmarks[0]||null}catch(e){if(++fehlt>20){aus();$('info').hidden=false;return tipp('Die KI läuft auf diesem Handy nicht richtig.','ach')}}
+   const B=v.videoWidth,H=v.videoHeight;
+   const neu=z.bild(lm,B,H,t);tipp(z.tipp,z.ok?'gut':'');
+   if(neu){zahl();piep(z.n>=N?1320:880);navigator.vibrate?.(60);if(z.n>=N)return fertig(ich,N);sag(String(z.n))}
+   malen(lm)}
+  requestAnimationFrame(bild)};
+ requestAnimationFrame(bild)}
+async function fertig(ich,N){tipp('Geschafft! Wird gespeichert …','gut');sag('Geschafft!');
+ for(let i=0;i<4;i++){try{data=await call(post({session:sitz.session,reps:N}));zu();say('');pump(me,N);party(me);return}catch(e){if(/^4/.test(e.message))break;await new Promise(r=>setTimeout(r,1500));if(ich!==lauf)return}}
+ aus();$('info').hidden=false;tipp('Das Speichern hat nicht geklappt. Versuch es noch mal.','ach')}
+$('clos').onclick=los;$('cx').onclick=zu;
+$('cw').onclick=async()=>{vorn=!vorn;if(strom)try{await oeffne()}catch(e){vorn=!vorn;try{await oeffne()}catch(e){}}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&strom){aus();$('info').hidden=false;tipp('Unterbrochen. Starte die Kamera noch mal.','ach')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cam').hidden)zu()});
 pull();setInterval(pull,15000);document.addEventListener('visibilitychange',pull);
 }
 </script>
